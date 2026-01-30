@@ -2,4 +2,7 @@ django>=5.0
 django-crispy-forms
 crispy-bootstrap5
 Pillow
-
+gunicorn
+whitenoise
+dj-database-url
+psycopg2-binary
