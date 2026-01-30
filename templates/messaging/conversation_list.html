@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Mesajlarım{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-chat-dots me-2"></i>Mesajlarım</h2>
+    
+    <div class="row">
+        <!-- Conversation List -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Konuşmalar</h5>
+                </div>
+                <div class="list-group list-group-flush" style="max-height: 600px; overflow-y: auto;">
+                    {% for conversation in conversations %}
+                    <a href="{% url 'messaging:conversation_detail' conversation_id=conversation.id %}" 
+                       class="list-group-item list-group-item-action {% if active_conversation.id == conversation.id %}active{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div class="d-flex align-items-center">
+                                {% if conversation.store.logo %}
+                                    <img src="{{ conversation.store.logo.url }}" alt="{{ conversation.store.name }}" 
+                                         class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-primary text-white rounded-circle me-2 d-flex justify-content-center align-items-center"
+                                         style="width: 40px; height: 40px; font-size: 1rem;">
+                                        {{ conversation.store.name|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0">{{ conversation.store.name }}</h6>
+                                    <small class="text-muted">Sipariş #{{ conversation.order.order_number|slice:"-6:" }}</small>
+                                </div>
+                            </div>
+                            {% if conversation.unread_count > 0 %}
+                            <span class="badge bg-danger rounded-pill">{{ conversation.unread_count }}</span>
+                            {% endif %}
+                        </div>
+                        {% if conversation.last_message %}
+                        <p class="mb-0 small text-muted mt-1">
+                            {{ conversation.last_message.content|truncatewords:8 }}
+                        </p>
+                        {% endif %}
+                    </a>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-square-text display-4 text-muted"></i>
+                        <p class="mt-2 text-muted">Henüz konuşma yok</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message Content -->
+        <div class="col-md-8">
+            {% if active_conversation %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        {% if active_conversation.store.logo %}
+                            <img src="{{ active_conversation.store.logo.url }}" alt="{{ active_conversation.store.name }}" 
+                                 class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-primary text-white rounded-circle me-2 d-flex justify-content-center align-items-center"
+                                 style="width: 40px; height: 40px; font-size: 1rem;">
+                                {{ active_conversation.store.name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h5 class="mb-0">{{ active_conversation.store.name }}</h5>
+                            <small class="text-muted">
+                                <a href="{% url 'orders:order_detail' order_id=active_conversation.order.id %}" 
+                                   class="text-decoration-none">
+                                    Sipariş #{{ active_conversation.order.order_number }}
+                                </a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Messages -->
+                <div class="card-body" style="height: 400px; overflow-y: auto;" id="messageContainer">
+                    {% for message in active_conversation.messages.all %}
+                    <div class="d-flex {% if message.sender == request.user %}justify-content-end{% else %}justify-content-start{% endif %} mb-3">
+                        <div class="{% if message.sender == request.user %}bg-primary text-white{% else %}bg-light{% endif %} rounded p-3" style="max-width: 70%;">
+                            <p class="mb-1">{{ message.content }}</p>
+                            {% if message.image %}
+                            <img src="{{ message.image.url }}" alt="Ek" class="img-fluid rounded mt-2" style="max-width: 200px;">
+                            {% endif %}
+                            <small class="{% if message.sender == request.user %}text-white-50{% else %}text-muted{% endif %}">
+                                {{ message.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Send Message -->
+                <div class="card-footer bg-white">
+                    <form method="post" action="{% url 'messaging:send_message' conversation_id=active_conversation.id %}" 
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="content" 
+                                   placeholder="Mesajınızı yazın..." required>
+                            <input type="file" name="image" accept="image/*" class="d-none" id="imageInput">
+                            <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('imageInput').click()">
+                                <i class="bi bi-image"></i>
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-chat-square-text display-1 text-muted"></i>
+                    <h4 class="mt-3 text-muted">Bir konuşma seçin</h4>
+                    <p class="text-muted">Sol taraftan bir konuşma seçerek mesajlaşmaya başlayın.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Scroll to bottom of messages
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('messageContainer');
+    if (container) {
+        container.scrollTop = container.scrollHeight;
+    }
+});
+</script>
+{% endblock %}
+
+

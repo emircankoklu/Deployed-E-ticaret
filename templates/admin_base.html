@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="{% url 'admin:index' %}" class="logo">
+                    <span class="logo-icon">⚙️</span>
+                    <span class="logo-text">Admin Panel</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="{% url 'admin:index' %}">Dashboard</a></li>
+                    <li><a href="{% url 'admin:accounts_user_changelist' %}">Users</a></li>
+                    <li><a href="{% url 'admin:core_settings_changelist' %}">Settings</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Admin Panel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Ürün Yönetimi - Yönetim{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">YÖNETİM PANELİ</h6>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="{% url 'core:admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                        <a class="nav-link" href="{% url 'core:admin_product_reports' %}"><i class="bi bi-flag"></i> Şikayetler</a>
+                        <a class="nav-link active bg-light rounded" href="{% url 'core:admin_products' %}"><i class="bi bi-box"></i> Ürünler</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-box"></i> Ürün Yönetimi</h2>
+                <div>
+                    <span class="badge bg-primary fs-6">{{ products|length }} ürün</span>
+                </div>
+            </div>
+            
+            <!-- Filtreler -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Ürün Ara</label>
+                            <input type="text" name="q" class="form-control" placeholder="Ürün adı..." value="{{ request.GET.q }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Mağaza</label>
+                            <input type="text" name="store" class="form-control" placeholder="Mağaza adı..." value="{{ request.GET.store }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Durum</label>
+                            <select name="status" class="form-select">
+                                <option value="">Tümü</option>
+                                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Aktif</option>
+                                <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Pasif</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="bi bi-search"></i> Ara
+                            </button>
+                            <a href="{% url 'core:admin_products' %}" class="btn btn-outline-secondary">Temizle</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if products %}
+            <div class="table-responsive">
+                <table class="table table-hover bg-white shadow-sm">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Resim</th>
+                            <th>Ürün</th>
+                            <th>Mağaza</th>
+                            <th>Fiyat</th>
+                            <th>Stok</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'products:product_detail' product.slug %}" target="_blank">
+                                    {{ product.name|truncatechars:40 }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="{% url 'stores:store_detail' product.store.slug %}" target="_blank">
+                                    {{ product.store.name }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ product.price|floatformat:2 }} TL
+                                {% if product.discount_percent %}
+                                <span class="badge bg-danger">-%{{ product.discount_percent }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if product.stock > 10 %}
+                                <span class="badge bg-success">{{ product.stock }}</span>
+                                {% elif product.stock > 0 %}
+                                <span class="badge bg-warning">{{ product.stock }}</span>
+                                {% else %}
+                                <span class="badge bg-danger">Yok</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if product.is_active %}
+                                <span class="badge bg-success">Aktif</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Pasif</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'core:admin_product_edit' product.pk %}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-white rounded shadow-sm">
+                <i class="bi bi-box text-muted" style="font-size: 4rem;"></i>
+                <h4 class="mt-3">Ürün bulunamadı</h4>
+                <p class="text-muted">Filtreleri değiştirmeyi deneyin.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

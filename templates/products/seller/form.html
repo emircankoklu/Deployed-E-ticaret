@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ action }} Ürün - Satıcı Paneli{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'stores:seller_dashboard' %}">Satıcı Paneli</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:seller_products' %}">Ürünlerim</a></li>
+            <li class="breadcrumb-item active">{{ action }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-box-seam"></i> {{ action }} Ürün</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            {{ form.name|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.category|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description|as_crispy_field }}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.price|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.discount_price|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.stock|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.sku|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.sale_type|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.status|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        <h5>Ürün Görselleri</h5>
+                        
+                        <div class="mb-3">
+                            {{ form.primary_image|as_crispy_field }}
+                        </div>
+                        
+                        <hr>
+                        <h5>Seçenekler</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                {{ form.is_featured|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.is_bundle|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.has_variants|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'products:seller_products' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Geri
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> {{ action }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Bilgi</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Durum Açıklamaları:</strong></p>
+                    <ul class="small">
+                        <li><span class="badge bg-secondary">Taslak</span> - Ürün henüz yayınlanmadı</li>
+                        <li><span class="badge bg-warning text-dark">Onay Bekliyor</span> - Admin onayı bekleniyor</li>
+                        <li><span class="badge bg-success">Aktif</span> - Ürün satışta</li>
+                        <li><span class="badge bg-danger">Reddedildi</span> - Ürün onaylanmadı</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <p><strong>Satış Tipi:</strong></p>
+                    <ul class="small">
+                        <li><strong>Normal:</strong> Standart satış</li>
+                        <li><strong>Açık Artırma:</strong> Teklifle satış</li>
+                        <li><strong>Paket:</strong> Birden fazla ürün</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

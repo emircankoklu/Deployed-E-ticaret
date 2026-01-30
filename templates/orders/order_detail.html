@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block title %}Sipariş #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'orders:order_list' %}">Siparişlerim</a></li>
+            <li class="breadcrumb-item active">#{{ order.order_number }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Order Status -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bag me-2"></i>Sipariş #{{ order.order_number }}
+                    </h5>
+                    <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}primary{% endif %} fs-6">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Status Timeline -->
+                    <div class="d-flex justify-content-between mb-4">
+                        <div class="text-center flex-fill">
+                            <div class="rounded-circle bg-{% if order.status != 'pending' %}success{% else %}secondary{% endif %} text-white d-inline-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+                            <small class="d-block mt-2">Sipariş Alındı</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="rounded-circle bg-{% if order.status in 'confirmed,shipped,delivered' %}success{% else %}secondary{% endif %} text-white d-inline-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                            <small class="d-block mt-2">Hazırlanıyor</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="rounded-circle bg-{% if order.status in 'shipped,delivered' %}success{% else %}secondary{% endif %} text-white d-inline-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <small class="d-block mt-2">Kargoda</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="rounded-circle bg-{% if order.status == 'delivered' %}success{% else %}secondary{% endif %} text-white d-inline-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-house-check"></i>
+                            </div>
+                            <small class="d-block mt-2">Teslim Edildi</small>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-clock me-1"></i>
+                        Sipariş Tarihi: {{ order.created_at|date:"d.m.Y H:i" }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-box me-2"></i>Sipariş Ürünleri</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% regroup order.items.all by product.store as store_items %}
+                    
+                    {% for store in store_items %}
+                    <div class="border-bottom p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">
+                                <a href="{% url 'stores:store_detail' slug=store.grouper.slug %}" class="text-decoration-none">
+                                    <i class="bi bi-shop me-1"></i>{{ store.grouper.name }}
+                                </a>
+                            </h6>
+                            <a href="{% url 'messaging:start_conversation' order_id=order.id store_id=store.grouper.id %}" 
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-chat-dots me-1"></i>Satıcıya Mesaj
+                            </a>
+                        </div>
+                        
+                        {% for item in store.list %}
+                        <div class="d-flex align-items-center mb-3">
+                            {% if item.product.primary_image %}
+                                <img src="{{ item.product.primary_image.image.url }}" 
+                                     alt="{{ item.product.name }}" class="rounded me-3"
+                                     style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center"
+                                     style="width: 80px; height: 80px;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="{% url 'products:product_detail' slug=item.product.slug %}" 
+                                       class="text-decoration-none text-dark">
+                                        {{ item.product.name }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    {{ item.quantity }} adet x {{ item.unit_price|floatformat:2 }} ₺
+                                </small>
+                                
+                                <!-- Item Status -->
+                                <div class="mt-1">
+                                    <span class="badge bg-{% if item.status == 'delivered' %}success{% elif item.status == 'shipped' %}primary{% else %}secondary{% endif %}">
+                                        {{ item.get_status_display }}
+                                    </span>
+                                    {% if item.tracking_number %}
+                                        <small class="ms-2">
+                                            <i class="bi bi-truck"></i> {{ item.tracking_number }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="text-end">
+                                <strong>{{ item.total_price|floatformat:2 }} ₺</strong>
+                                
+                                <!-- Actions -->
+                                <div class="mt-2">
+                                    {% if item.status == 'delivered' and not item.review %}
+                                        <a href="{% url 'reviews:review_create' order_item_id=item.id %}" 
+                                           class="btn btn-outline-warning btn-sm">
+                                            <i class="bi bi-star"></i> Değerlendir
+                                        </a>
+                                    {% endif %}
+                                    {% if item.can_return %}
+                                        <a href="{% url 'orders:return_request' item_id=item.id %}" 
+                                           class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-arrow-return-left"></i> İade
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Sipariş Özeti</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Ara Toplam:</span>
+                        <span>{{ order.subtotal|floatformat:2 }} ₺</span>
+                    </div>
+                    {% if order.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>İndirim:</span>
+                        <span>-{{ order.discount_amount|floatformat:2 }} ₺</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Kargo:</span>
+                        <span>{{ order.shipping_cost|floatformat:2 }} ₺</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Toplam:</strong>
+                        <strong class="text-primary fs-5">{{ order.total_amount|floatformat:2 }} ₺</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping Address -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Teslimat Adresi</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>{{ order.shipping_name }}</strong></p>
+                    <p class="mb-1">{{ order.shipping_address }}</p>
+                    <p class="mb-1">{{ order.shipping_district }}, {{ order.shipping_city }}</p>
+                    <p class="mb-0"><i class="bi bi-telephone me-1"></i>{{ order.shipping_phone }}</p>
+                </div>
+            </div>
+            
+            <!-- Payment Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card me-2"></i>Ödeme Bilgisi</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1">
+                        <strong>Ödeme Yöntemi:</strong> {{ order.get_payment_method_display }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Ödeme Durumu:</strong>
+                        <span class="badge bg-{% if order.payment_status == 'paid' %}success{% else %}warning{% endif %}">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            {% if order.status == 'pending' %}
+            <div class="d-grid gap-2">
+                <a href="{% url 'orders:cancel_order' order_id=order.id %}" 
+                   class="btn btn-outline-danger"
+                   onclick="return confirm('Siparişi iptal etmek istediğinize emin misiniz?')">
+                    <i class="bi bi-x-circle me-2"></i>Siparişi İptal Et
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

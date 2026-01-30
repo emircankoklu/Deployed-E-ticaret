@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Teknoloji Mağazası{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">Ürünler</a></li>
+            {% if category.parent %}
+            <li class="breadcrumb-item"><a href="{% url 'products:category' category.parent.slug %}">{{ category.parent.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-list"></i> Alt Kategoriler</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for child in category.children.all %}
+                    <a href="{% url 'products:category' child.slug %}" class="list-group-item list-group-item-action">
+                        {{ child.name }}
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item text-muted">Alt kategori yok</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>{{ category.name }}</h2>
+                <span class="badge bg-secondary">{{ products.paginator.count }} ürün</span>
+            </div>
+
+            {% if category.description %}
+            <p class="text-muted mb-4">{{ category.description }}</p>
+            {% endif %}
+
+            <!-- Products Grid -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for product in products %}
+                <div class="col">
+                    <div class="card product-card h-100">
+                        <a href="{% url 'products:product_detail' product.slug %}">
+                            {% if product.primary_image %}
+                            <img src="{{ product.primary_image.url }}" class="card-img-top" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            {% endif %}
+                        </a>
+                        
+                        {% if product.discount_price %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                            %{{ product.discount_percentage|floatformat:0 }} İndirim
+                        </span>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <a href="{% url 'products:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                    {{ product.name|truncatechars:50 }}
+                                </a>
+                            </h6>
+                            <p class="card-text small text-muted">
+                                <a href="{% url 'stores:store_detail' product.store.slug %}">{{ product.store.name }}</a>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% if product.discount_price %}
+                                    <span class="text-decoration-line-through text-muted small">{{ product.price }}₺</span>
+                                    <span class="h6 text-danger mb-0">{{ product.discount_price }}₺</span>
+                                    {% else %}
+                                    <span class="h6 mb-0">{{ product.price }}₺</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-warning">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= product.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                        <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <form action="{% url 'orders:add_to_cart' product.pk %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="bi bi-cart-plus"></i> Sepete Ekle
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        Bu kategoride henüz ürün bulunmuyor.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}">Önceki</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}">Sonraki</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

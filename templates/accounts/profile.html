@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Profilim{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" alt="{{ user.username }}" 
+                                 class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center"
+                                 style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <h5 class="mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted mb-0">{{ user.email }}</p>
+                    <span class="badge bg-{{ user.role|lower }}">
+                        {% if user.role == 'admin' %}Admin
+                        {% elif user.role == 'seller' %}Satıcı
+                        {% else %}Alıcı{% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="list-group shadow-sm">
+                <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-person me-2"></i>Profilim
+                </a>
+                <a href="{% url 'orders:list' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bag me-2"></i>Siparişlerim
+                </a>
+                <a href="{% url 'products:favorites' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-heart me-2"></i>Favorilerim
+                </a>
+                <a href="{% url 'accounts:notifications' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bell me-2"></i>Bildirimler
+                    {% if unread_count %}
+                    <span class="badge bg-danger float-end">{{ unread_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'messaging:list' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-chat-dots me-2"></i>Mesajlarım
+                </a>
+                {% if user.role == 'buyer' %}
+                <a href="{% url 'accounts:seller_application' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-shop me-2"></i>Satıcı Ol
+                </a>
+                {% endif %}
+                {% if user.role == 'seller' %}
+                <a href="{% url 'stores:seller_dashboard' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-speedometer2 me-2"></i>Satıcı Paneli
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-person me-2"></i>Profil Bilgileri</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ad</label>
+                                <input type="text" class="form-control" name="first_name" 
+                                       value="{{ user.first_name }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Soyad</label>
+                                <input type="text" class="form-control" name="last_name" 
+                                       value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" class="form-control" name="email" 
+                                   value="{{ user.email }}" readonly>
+                            <small class="text-muted">E-posta adresinizi değiştirmek için destek ile iletişime geçin.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" class="form-control" name="phone" 
+                                   value="{{ user.phone }}" placeholder="05XX XXX XX XX">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Adres</label>
+                            <textarea class="form-control" name="address" rows="3" 
+                                      placeholder="Teslimat adresinizi girin">{{ user.address }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Profil Fotoğrafı</label>
+                            <input type="file" class="form-control" name="profile_image" accept="image/*">
+                            {% if user.profile_image %}
+                            <small class="text-muted">Mevcut: {{ user.profile_image.name }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <hr>
+                        
+                        <h6 class="mb-3">Şifre Değiştir</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Yeni Şifre</label>
+                                <input type="password" class="form-control" name="new_password" 
+                                       placeholder="Değiştirmek istemiyorsanız boş bırakın">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Yeni Şifre (Tekrar)</label>
+                                <input type="password" class="form-control" name="new_password_confirm">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

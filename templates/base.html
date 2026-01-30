@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TechShop{% endblock %} - Teknoloji Mağazası</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'core:home' %}">
+                <i class="bi bi-cpu"></i> TechShop
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Search -->
+                <form class="d-flex mx-auto" style="max-width: 400px; width: 100%;" action="{% url 'products:search' %}" method="get">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="q" placeholder="Ürün ara..." aria-label="Ara">
+                        <button class="btn btn-outline-light" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+                
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:product_list' %}">
+                            <i class="bi bi-grid"></i> Ürünler
+                        </a>
+                    </li>
+                    
+                    {% if user.is_authenticated %}
+                        <!-- Cart -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{% url 'orders:cart' %}">
+                                <i class="bi bi-cart3"></i> Sepet
+                                {% if cart_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ cart_count }}
+                                </span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        
+                        <!-- Notifications -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-bell"></i>
+                                {% if unread_notifications_count > 0 %}
+                                <span class="badge bg-danger">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" style="min-width: 300px;">
+                                <li><h6 class="dropdown-header">Bildirimler</h6></li>
+                                {% for notif in notifications|slice:":5" %}
+                                <li>
+                                    <a class="dropdown-item {% if not notif.is_read %}bg-light{% endif %}" href="{{ notif.link }}">
+                                        <small class="text-muted">{{ notif.created_at|timesince }} önce</small><br>
+                                        {{ notif.title }}
+                                    </a>
+                                </li>
+                                {% empty %}
+                                <li><span class="dropdown-item text-muted">Bildirim yok</span></li>
+                                {% endfor %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-center" href="{% url 'accounts:notifications' %}">Tümünü Gör</a></li>
+                            </ul>
+                        </li>
+                        
+                        <!-- User Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i> Profilim</a></li>
+                                <li><a class="dropdown-item" href="{% url 'orders:list' %}"><i class="bi bi-bag"></i> Siparişlerim</a></li>
+                                <li><a class="dropdown-item" href="{% url 'messaging:list' %}"><i class="bi bi-chat"></i> Mesajlarım</a></li>
+                                
+                                {% if user.is_seller %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">Satıcı Paneli</h6></li>
+                                <li><a class="dropdown-item" href="{% url 'stores:profile' %}"><i class="bi bi-shop"></i> Mağazam</a></li>
+                                <li><a class="dropdown-item" href="{% url 'products:seller_products' %}"><i class="bi bi-box"></i> Ürünlerim</a></li>
+                                <li><a class="dropdown-item" href="{% url 'orders:seller_orders' %}"><i class="bi bi-receipt"></i> Siparişler</a></li>
+                                {% endif %}
+                                
+                                {% if user.is_admin %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-primary" href="{% url 'core:admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Admin Paneli</a></li>
+                                {% endif %}
+                                
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right"></i> Çıkış</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:login' %}">
+                                <i class="bi bi-box-arrow-in-right"></i> Giriş
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:register' %}">
+                                <i class="bi bi-person-plus"></i> Kayıt Ol
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5><i class="bi bi-cpu"></i> TechShop</h5>
+                    <p class="text-white-50">En yeni teknoloji ürünleri, güvenilir satıcılar ve uygun fiyatlarla.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Hızlı Erişim</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'products:product_list' %}" class="text-white-50 text-decoration-none">Tüm Ürünler</a></li>
+                        <li><a href="{% url 'core:order_tracking' %}" class="text-white-50 text-decoration-none">Sipariş Takip</a></li>
+                        <li><a href="{% url 'accounts:seller_application' %}" class="text-white-50 text-decoration-none">Satıcı Ol</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'products:favorites' %}" class="text-white-50 text-decoration-none">Favorilerim</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Kurumsal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'core:about' %}" class="text-white-50 text-decoration-none">Hakkımızda</a></li>
+                        <li><a href="{% url 'core:contact' %}" class="text-white-50 text-decoration-none">İletişim</a></li>
+                        <li><a href="{% url 'core:terms' %}" class="text-white-50 text-decoration-none">Kullanım Koşulları</a></li>
+                        <li><a href="{% url 'core:privacy' %}" class="text-white-50 text-decoration-none">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <p class="text-center text-white-50 mb-0">&copy; 2026 TechShop. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+

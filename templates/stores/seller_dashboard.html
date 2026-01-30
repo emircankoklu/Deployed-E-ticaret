@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Satıcı Paneli{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    {% if store.logo %}
+                        <img src="{{ store.logo.url }}" alt="{{ store.name }}" 
+                             class="rounded-circle mb-2" style="width: 80px; height: 80px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-primary text-white rounded-circle mx-auto mb-2 d-flex justify-content-center align-items-center"
+                             style="width: 80px; height: 80px; font-size: 2rem;">
+                            {{ store.name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <h6 class="mb-0">{{ store.name }}</h6>
+                    <small class="text-muted">{{ store.get_status_display }}</small>
+                </div>
+            </div>
+            
+            <div class="list-group shadow-sm mt-3">
+                <a href="{% url 'stores:seller_dashboard' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+                <a href="{% url 'products:seller_products' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam me-2"></i>Ürünlerim
+                </a>
+                <a href="{% url 'orders:seller_orders' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bag me-2"></i>Siparişler
+                </a>
+                <a href="{% url 'products:seller_campaigns' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-tag me-2"></i>Kampanyalar
+                </a>
+                <a href="{% url 'messaging:conversation_list' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-chat-dots me-2"></i>Mesajlar
+                </a>
+                <a href="{% url 'stores:store_edit' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-gear me-2"></i>Mağaza Ayarları
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-10">
+            <h2 class="mb-4">Satıcı Paneli</h2>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-start border-primary border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Toplam Satış</h6>
+                                    <h3 class="mb-0">{{ stats.total_sales|floatformat:2 }} ₺</h3>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 rounded p-3">
+                                    <i class="bi bi-currency-dollar text-primary fs-3"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-start border-success border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Toplam Sipariş</h6>
+                                    <h3 class="mb-0">{{ stats.total_orders }}</h3>
+                                </div>
+                                <div class="bg-success bg-opacity-10 rounded p-3">
+                                    <i class="bi bi-bag-check text-success fs-3"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-start border-warning border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Bekleyen Sipariş</h6>
+                                    <h3 class="mb-0">{{ stats.pending_orders }}</h3>
+                                </div>
+                                <div class="bg-warning bg-opacity-10 rounded p-3">
+                                    <i class="bi bi-clock text-warning fs-3"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-start border-info border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Mağaza Puanı</h6>
+                                    <h3 class="mb-0">{{ store.rating|floatformat:1 }} <i class="bi bi-star-fill text-warning"></i></h3>
+                                </div>
+                                <div class="bg-info bg-opacity-10 rounded p-3">
+                                    <i class="bi bi-star text-info fs-3"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- Recent Orders -->
+                <div class="col-md-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-bag me-2"></i>Son Siparişler</h5>
+                            <a href="{% url 'orders:seller_orders' %}" class="btn btn-outline-primary btn-sm">Tümü</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Sipariş</th>
+                                            <th>Müşteri</th>
+                                            <th>Tutar</th>
+                                            <th>Durum</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in recent_orders %}
+                                        <tr>
+                                            <td>#{{ item.order.order_number|slice:"-6:" }}</td>
+                                            <td>{{ item.order.user.get_full_name|default:item.order.user.username }}</td>
+                                            <td>{{ item.total_price|floatformat:2 }} ₺</td>
+                                            <td>
+                                                <span class="badge bg-{% if item.status == 'delivered' %}success{% elif item.status == 'shipped' %}primary{% elif item.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                                    {{ item.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'orders:seller_order_detail' item_id=item.id %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">Henüz sipariş yok</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Hızlı İşlemler</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Yeni Ürün Ekle
+                                </a>
+                                <a href="{% url 'products:campaign_create' %}" class="btn btn-outline-danger">
+                                    <i class="bi bi-tag me-2"></i>Kampanya Oluştur
+                                </a>
+                                <a href="{% url 'stores:store_edit' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-gear me-2"></i>Mağaza Ayarları
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Bildirimler</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for notification in notifications %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small>{{ notification.message }}</small>
+                                    <small class="text-muted">{{ notification.created_at|timesince }}</small>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="list-group-item text-center text-muted">
+                                Bildirim yok
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

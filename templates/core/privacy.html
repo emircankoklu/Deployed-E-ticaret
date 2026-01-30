@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Gizlilik Politikası{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4"><i class="bi bi-shield-lock"></i> Gizlilik Politikası</h1>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Son güncelleme: 1 Ocak 2026</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Gizliliğiniz bizim için önemlidir. Bu politika, verilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu açıklar.
+                    </div>
+                    
+                    <h4 class="mt-4">1. Toplanan Veriler</h4>
+                    <p>Hizmetlerimizi sunabilmek için aşağıdaki verileri topluyoruz:</p>
+                    <ul>
+                        <li><strong>Kimlik Bilgileri:</strong> Ad, soyad, e-posta, telefon</li>
+                        <li><strong>Adres Bilgileri:</strong> Teslimat ve fatura adresleri</li>
+                        <li><strong>Sipariş Bilgileri:</strong> Satın alınan ürünler, sipariş geçmişi</li>
+                        <li><strong>Teknik Veriler:</strong> IP adresi, tarayıcı bilgileri, cihaz bilgileri</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">2. Verilerin Kullanım Amaçları</h4>
+                    <ul>
+                        <li>Siparişlerinizi işlemek ve teslim etmek</li>
+                        <li>Müşteri desteği sağlamak</li>
+                        <li>Kampanya ve yenilikler hakkında bilgilendirmek</li>
+                        <li>Platform güvenliğini sağlamak</li>
+                        <li>Yasal yükümlülükleri yerine getirmek</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">3. Veri Paylaşımı</h4>
+                    <p>Verileriniz aşağıdaki durumlar dışında üçüncü taraflarla paylaşılmaz:</p>
+                    <ul>
+                        <li>Sipariş teslimatı için kargo firmaları ile</li>
+                        <li>Ödeme işlemleri için banka ve ödeme kuruluşları ile</li>
+                        <li>Yasal zorunluluk durumunda yetkili kurumlar ile</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">4. Çerezler (Cookies)</h4>
+                    <p>Web sitemizde aşağıdaki amaçlarla çerezler kullanılmaktadır:</p>
+                    <ul>
+                        <li>Oturum yönetimi</li>
+                        <li>Tercihlerin hatırlanması</li>
+                        <li>Site kullanım analizleri</li>
+                        <li>Güvenlik kontrolü</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">5. Veri Güvenliği</h4>
+                    <p>Verilerinizi korumak için:</p>
+                    <ul>
+                        <li>SSL şifreleme kullanıyoruz</li>
+                        <li>Güvenli veri merkezlerinde saklıyoruz</li>
+                        <li>Düzenli güvenlik denetimleri yapıyoruz</li>
+                        <li>Erişim yetkilerini sınırlandırıyoruz</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">6. Haklarınız (KVKK)</h4>
+                    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında:</p>
+                    <ul>
+                        <li>Verilerinize erişim talep edebilirsiniz</li>
+                        <li>Hatalı verilerin düzeltilmesini isteyebilirsiniz</li>
+                        <li>Verilerinizin silinmesini talep edebilirsiniz</li>
+                        <li>Veri işlemeye itiraz edebilirsiniz</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">7. İletişim</h4>
+                    <p>Gizlilik politikası hakkında sorularınız için <a href="{% url 'core:contact' %}">iletişim sayfamızı</a> ziyaret edebilir veya bize e-posta gönderebilirsiniz.</p>
+                    <p><strong>E-posta:</strong> gizlilik@techshop.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

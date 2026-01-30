@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Ana Sayfa{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1>Teknolojinin Kalbi<br>TechShop'ta Atıyor</h1>
+                <p class="lead">En yeni monitörler, ekran kartları, anakartlar ve daha fazlası. Güvenilir satıcılar, uygun fiyatlar.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg me-2">
+                    <i class="bi bi-grid"></i> Ürünleri Keşfet
+                </a>
+                <a href="{% url 'accounts:seller_application' %}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-shop"></i> Satıcı Ol
+                </a>
+            </div>
+            <div class="col-md-6 text-center">
+                <!-- Product Slideshow -->
+                <div class="product-slideshow" id="heroSlideshow">
+                    <!-- Rainbow Discount Banner -->
+                    <div class="discount-banner">
+                        <span class="rainbow-star"><i class="bi bi-star-fill"></i></span>
+                        <span class="rainbow-text">İNDİRİMLİ</span>
+                        <span class="rainbow-star"><i class="bi bi-star-fill"></i></span>
+                    </div>
+                    
+                    {% for product in featured_products|slice:":6" %}
+                    <div class="slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" class="img-fluid hero-product-img">
+                        {% else %}
+                        <div class="placeholder-product d-flex align-items-center justify-content-center">
+                            <i class="bi bi-box-seam" style="font-size: 5rem; color: rgba(255,255,255,0.3);"></i>
+                        </div>
+                        {% endif %}
+                        <div class="slide-caption">
+                            <span class="badge bg-primary">{{ product.name|truncatewords:4 }}</span>
+                            <span class="badge bg-danger">{{ product.current_price|intcomma }} ₺</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="slide active">
+                        <div class="placeholder-product d-flex align-items-center justify-content-center flex-column">
+                            <i class="bi bi-cpu" style="font-size: 5rem; color: rgba(255,255,255,0.5);"></i>
+                            <span class="text-white mt-3">En İyi Teknoloji Ürünleri</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Slideshow Indicators -->
+                    <div class="slideshow-indicators">
+                        {% for product in featured_products|slice:":6" %}
+                        <span class="indicator {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}"></span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="py-4 bg-white">
+    <div class="container">
+        <div class="row g-3">
+            {% for category in categories %}
+            <div class="col-6 col-md-2">
+                <a href="{% url 'products:category' category.slug %}" class="category-card card h-100 text-center p-3">
+                    <div class="category-icon mb-2">
+                        <i class="bi bi-{% if 'Monitör' in category.name %}display{% elif 'Kart' in category.name %}gpu-card{% elif 'Anakart' in category.name %}motherboard{% elif 'Kasa' in category.name %}pc{% elif 'Güç' in category.name %}plug{% else %}cpu{% endif %}"></i>
+                    </div>
+                    <span class="fw-medium">{{ category.name }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Discounted Products - Rainbow Section -->
+{% if discounted_products %}
+<section class="rainbow-section bg-light">
+    <div class="container">
+        <h2 class="rainbow-title">
+            <i class="bi bi-fire"></i> İndirimli Ürünler <i class="bi bi-fire"></i>
+        </h2>
+        <div class="row g-4">
+            {% for product in discounted_products %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <span class="badge discount-badge sale-badge">%{{ product.discount_percentage }} İndirim</span>
+                    <a href="{% url 'products:product_detail' product.slug %}">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="{{ product.name }}">
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <small class="text-muted">{{ product.store.name }}</small>
+                        <h6 class="card-title">
+                            <a href="{% url 'products:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatewords:8 }}
+                            </a>
+                        </h6>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="price-current">{{ product.discount_price|intcomma }} ₺</span>
+                            <span class="price-original">{{ product.price|intcomma }} ₺</span>
+                        </div>
+                        <div class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star empty"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <small class="text-muted">({{ product.rating_count }})</small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <button class="btn btn-danger w-100 add-to-cart-btn" data-product-id="{{ product.id }}">
+                            <i class="bi bi-cart-plus"></i> Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'products:product_list' %}?discount=1" class="btn btn-outline-danger btn-lg">
+                Tüm İndirimli Ürünleri Gör <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3><i class="bi bi-star"></i> Öne Çıkan Ürünler</h3>
+            <a href="{% url 'products:product_list' %}?featured=1" class="btn btn-outline-primary">
+                Tümünü Gör <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    {% if product.sale_type == 'preorder' %}
+                    <span class="badge preorder-badge">Ön Sipariş</span>
+                    {% elif product.is_bundle %}
+                    <span class="badge bundle-badge">Paket Ürün</span>
+                    {% endif %}
+                    <a href="{% url 'products:product_detail' product.slug %}">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="{{ product.name }}">
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <small class="text-muted">{{ product.store.name }}</small>
+                        <h6 class="card-title">
+                            <a href="{% url 'products:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatewords:8 }}
+                            </a>
+                        </h6>
+                        <div class="mb-2">
+                            {% if product.discount_price %}
+                            <span class="price-current">{{ product.discount_price|intcomma }} ₺</span>
+                            <span class="price-original">{{ product.price|intcomma }} ₺</span>
+                            {% else %}
+                            <span class="price-current text-primary">{{ product.price|intcomma }} ₺</span>
+                            {% endif %}
+                        </div>
+                        <div class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star empty"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <small class="text-muted">({{ product.rating_count }})</small>
+                        </div>
+                        {% if product.available_stock <= 5 and product.available_stock > 0 %}
+                        <small class="stock-warning"><i class="bi bi-exclamation-triangle"></i> Son {{ product.available_stock }} ürün!</small>
+                        {% elif product.available_stock == 0 %}
+                        <small class="stock-danger"><i class="bi bi-x-circle"></i> Stokta yok</small>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        {% if product.available_stock > 0 or product.sale_type == 'preorder' %}
+                        <button class="btn btn-primary w-100 add-to-cart-btn" data-product-id="{{ product.id }}">
+                            <i class="bi bi-cart-plus"></i> Sepete Ekle
+                        </button>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="bi bi-x-circle"></i> Stokta Yok
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Arrivals -->
+{% if new_products %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3><i class="bi bi-box-seam"></i> Yeni Ürünler</h3>
+            <a href="{% url 'products:product_list' %}?sort=newest" class="btn btn-outline-primary">
+                Tümünü Gör <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for product in new_products %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <span class="badge bg-success">Yeni</span>
+                    <a href="{% url 'products:product_detail' product.slug %}">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="{{ product.name }}">
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <small class="text-muted">{{ product.store.name }}</small>
+                        <h6 class="card-title">
+                            <a href="{% url 'products:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatewords:8 }}
+                            </a>
+                        </h6>
+                        <div class="mb-2">
+                            {% if product.discount_price %}
+                            <span class="price-current">{{ product.discount_price|intcomma }} ₺</span>
+                            <span class="price-original">{{ product.price|intcomma }} ₺</span>
+                            {% else %}
+                            <span class="price-current text-primary">{{ product.price|intcomma }} ₺</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <button class="btn btn-outline-primary w-100 add-to-cart-btn" data-product-id="{{ product.id }}">
+                            <i class="bi bi-cart-plus"></i> Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Top Rated -->
+{% if top_rated %}
+<section class="py-5">
+    <div class="container">
+        <h3 class="mb-4"><i class="bi bi-trophy"></i> En Çok Beğenilenler</h3>
+        <div class="row g-4">
+            {% for product in top_rated %}
+            <div class="col-md-3">
+                <div class="card product-card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <a href="{% url 'products:product_detail' product.slug %}">
+                            {% if product.primary_image %}
+                            <img src="{{ product.primary_image.image.url }}" class="img-fluid mb-3" style="max-height: 150px;" alt="{{ product.name }}">
+                            {% endif %}
+                        </a>
+                        <h6>{{ product.name|truncatewords:6 }}</h6>
+                        <div class="rating-stars mb-2">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star empty"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <strong>{{ product.rating }}</strong>
+                        </div>
+                        <p class="text-muted small">{{ product.rating_count }} değerlendirme</p>
+                        <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-warning">
+                            İncele
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2>Satıcı Olmak İster misiniz?</h2>
+        <p class="lead">Binlerce müşteriye ulaşın, mağazanızı açın ve satışa başlayın!</p>
+        <a href="{% url 'accounts:seller_application' %}" class="btn btn-light btn-lg">
+            <i class="bi bi-shop"></i> Hemen Başvur
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+

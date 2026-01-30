@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Ürün Şikayeti - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Ana Sayfa</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'products:product_detail' product.slug %}">{{ product.name|truncatechars:30 }}</a></li>
+                    <li class="breadcrumb-item active">Şikayet</li>
+                </ol>
+            </nav>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="bi bi-flag"></i> Ürün Şikayeti</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Ürün Bilgisi -->
+                    <div class="d-flex align-items-center p-3 bg-light rounded mb-4">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="bi bi-image text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-1">{{ product.name }}</h6>
+                            <small class="text-muted">
+                                <i class="bi bi-shop"></i> {{ product.store.name }}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Şikayetiniz incelendikten sonra size bilgi verilecektir. Yanlış veya kötü niyetli şikayetler hesabınızın askıya alınmasına neden olabilir.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Şikayet Nedeni <span class="text-danger">*</span></label>
+                            <select name="reason" class="form-select" required>
+                                <option value="">Seçiniz...</option>
+                                <option value="fake">Sahte Ürün</option>
+                                <option value="misleading">Yanıltıcı Bilgi</option>
+                                <option value="inappropriate">Uygunsuz İçerik</option>
+                                <option value="scam">Dolandırıcılık Şüphesi</option>
+                                <option value="copyright">Telif Hakkı İhlali</option>
+                                <option value="other">Diğer</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Açıklama <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control" rows="5" required
+                                      placeholder="Şikayetinizi detaylı bir şekilde açıklayınız..."></textarea>
+                            <div class="form-text">
+                                Lütfen şikayetinizle ilgili tüm detayları belirtin. Varsa sipariş numarası, konuşma detayları gibi bilgiler ekleyin.
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="confirm" required>
+                            <label class="form-check-label" for="confirm">
+                                Verdiğim bilgilerin doğru olduğunu ve yanlış şikayetin hesabımın askıya alınmasına neden olabileceğini kabul ediyorum.
+                            </label>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-flag"></i> Şikayet Gönder
+                            </button>
+                            <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x"></i> İptal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Mesajlarım{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="list-group mb-4">
+                <a href="{% url 'messaging:list' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-chat-dots"></i> Mesajlarım
+                </a>
+                <a href="{% url 'messaging:my_reports' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-flag"></i> Şikayetlerim
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <h3 class="mb-4"><i class="bi bi-chat-dots"></i> Mesajlarım</h3>
+            
+            {% if conversations %}
+                <div class="list-group">
+                    {% for conversation in conversations %}
+                    <a href="{% url 'messaging:detail' conversation.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Sipariş #{{ conversation.order.order_number }}</h6>
+                            <small class="text-muted">{{ conversation.updated_at|timesince }} önce</small>
+                        </div>
+                        <p class="mb-1 text-muted small">
+                            {% if user.is_seller %}
+                                Alıcı: {{ conversation.buyer.username }}
+                            {% else %}
+                                Satıcı: {{ conversation.seller.username }}
+                            {% endif %}
+                        </p>
+                        {% with unread=conversation.get_unread_count %}
+                            {% if unread > 0 %}
+                            <span class="badge bg-primary">{{ unread }} yeni mesaj</span>
+                            {% endif %}
+                        {% endwith %}
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Henüz bir mesajınız bulunmuyor.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

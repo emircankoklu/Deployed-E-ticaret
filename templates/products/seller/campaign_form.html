@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if campaign %}Kampanya Düzenle{% else %}Yeni Kampanya{% endif %} - Satıcı Paneli{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'stores:seller_dashboard' %}">Satıcı Paneli</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:seller_campaigns' %}">Kampanyalarım</a></li>
+            <li class="breadcrumb-item active">{% if campaign %}Düzenle{% else %}Yeni{% endif %}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-tags"></i> 
+                        {% if campaign %}Kampanya Düzenle{% else %}Yeni Kampanya Oluştur{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {{ form.name|as_crispy_field }}
+                        {{ form.description|as_crispy_field }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.discount_percentage|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.discount_amount|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.start_date|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.end_date|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {{ form.products|as_crispy_field }}
+                        {{ form.is_active|as_crispy_field }}
+                        
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'products:seller_campaigns' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Geri
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> {% if campaign %}Güncelle{% else %}Oluştur{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightbulb"></i> İpuçları</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="small">
+                        <li class="mb-2">
+                            <strong>İndirim Oranı:</strong> Yüzde olarak indirim (örn: 20 = %20)
+                        </li>
+                        <li class="mb-2">
+                            <strong>İndirim Tutarı:</strong> Sabit TL indirimi
+                        </li>
+                        <li class="mb-2">
+                            İkisinden birini kullanın, ikisini birden değil.
+                        </li>
+                        <li class="mb-2">
+                            Kampanya tarihleri dışında indirim uygulanmaz.
+                        </li>
+                        <li>
+                            Seçilen ürünlere otomatik indirim uygulanır.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

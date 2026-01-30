@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Kullanım Koşulları{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4"><i class="bi bi-file-text"></i> Kullanım Koşulları</h1>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Son güncelleme: 1 Ocak 2026</p>
+                    
+                    <h4 class="mt-4">1. Genel Hükümler</h4>
+                    <p>Bu web sitesini kullanarak aşağıdaki koşulları kabul etmiş sayılırsınız. TechShop, bu koşulları önceden haber vermeksizin değiştirme hakkını saklı tutar.</p>
+                    
+                    <h4 class="mt-4">2. Üyelik Koşulları</h4>
+                    <ul>
+                        <li>Üyelik işlemi için 18 yaşından büyük olmak gerekmektedir.</li>
+                        <li>Doğru ve güncel bilgiler sağlamak kullanıcının sorumluluğundadır.</li>
+                        <li>Hesap güvenliği kullanıcının sorumluluğundadır.</li>
+                        <li>Her kullanıcı yalnızca bir hesap açabilir.</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">3. Alıcı Hak ve Yükümlülükleri</h4>
+                    <ul>
+                        <li>Siparişler, ödeme onayından sonra işleme alınır.</li>
+                        <li>Ürünler teslimattan sonra 14 gün içinde iade edilebilir.</li>
+                        <li>Hasarlı veya hatalı ürünler derhal bildirilmelidir.</li>
+                        <li>Alıcı, gerçeğe uygun değerlendirme yapmakla yükümlüdür.</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">4. Satıcı Hak ve Yükümlülükleri</h4>
+                    <ul>
+                        <li>Satıcılar, ürün bilgilerinin doğruluğundan sorumludur.</li>
+                        <li>Siparişler, belirtilen süre içinde kargoya verilmelidir.</li>
+                        <li>Satıcılar, müşteri sorularına 24 saat içinde yanıt vermelidir.</li>
+                        <li>Platform komisyon ücretleri satışlardan kesilir.</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">5. Yasaklı Ürünler</h4>
+                    <p>Aşağıdaki ürünlerin satışı kesinlikle yasaktır:</p>
+                    <ul>
+                        <li>Yasalara aykırı ürünler</li>
+                        <li>Sahte veya korsan ürünler</li>
+                        <li>Tehlikeli maddeler</li>
+                        <li>Fikri mülkiyet haklarını ihlal eden ürünler</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">6. Ödeme ve İade</h4>
+                    <ul>
+                        <li>Ödemeler güvenli ödeme sistemleri üzerinden yapılır.</li>
+                        <li>İade işlemleri satıcı onayından sonra başlatılır.</li>
+                        <li>Para iadesi orijinal ödeme yöntemine yapılır.</li>
+                        <li>İade kargo ücreti duruma göre belirlenir.</li>
+                    </ul>
+                    
+                    <h4 class="mt-4">7. Sorumluluk Sınırları</h4>
+                    <p>TechShop, satıcılar tarafından satılan ürünlerin kalitesinden, orijinalliğinden veya yasallığından doğrudan sorumlu değildir. Platform olarak aracılık hizmeti sunulmaktadır.</p>
+                    
+                    <h4 class="mt-4">8. İletişim</h4>
+                    <p>Kullanım koşulları hakkında sorularınız için <a href="{% url 'core:contact' %}">iletişim sayfamızı</a> ziyaret edebilirsiniz.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

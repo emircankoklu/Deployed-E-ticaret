@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f0f0f0"/>
+  <rect x="140" y="120" width="120" height="100" fill="#ddd" stroke="#ccc" stroke-width="2"/>
+  <circle cx="170" cy="150" r="12" fill="#bbb"/>
+  <polygon points="150,210 200,160 250,210" fill="#bbb"/>
+  <polygon points="180,210 220,175 260,210" fill="#ccc"/>
+  <text x="200" y="260" font-family="Arial, sans-serif" font-size="16" fill="#999" text-anchor="middle">Ürün Görseli</text>
+</svg>

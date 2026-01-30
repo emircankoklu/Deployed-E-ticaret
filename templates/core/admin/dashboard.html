@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Admin Panel</h1>
+    <p>Hoş geldiniz! Buradan sistem ayarlarını yönetebilirsiniz.</p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Kullanıcı Yönetimi</h5>
+                    <p class="card-text">Kullanıcıları görüntüleyin ve yönetin.</p>
+                    <a href="/admin/auth/user/" class="btn btn-primary">Git</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Sipariş Yönetimi</h5>
+                    <p class="card-text">Siparişleri görüntüleyin ve yönetin.</p>
+                    <a href="/admin/orders/order/" class="btn btn-primary">Git</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Ayarlar</h5>
+                    <p class="card-text">Sistem ayarlarını düzenleyin.</p>
+                    <a href="/admin/core/settings/" class="btn btn-primary">Git</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

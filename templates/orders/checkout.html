@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Ödeme{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-credit-card me-2"></i>Ödeme</h2>
+    
+    <form method="post" id="checkoutForm">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Shipping Address -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Teslimat Adresi</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ad Soyad</label>
+                                <input type="text" class="form-control" name="full_name" 
+                                       value="{{ user.get_full_name }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Telefon</label>
+                                <input type="tel" class="form-control" name="phone" 
+                                       value="{{ user.phone }}" placeholder="05XX XXX XX XX" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Adres</label>
+                            <textarea class="form-control" name="address" rows="3" required>{{ user.address }}</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">İl</label>
+                                <select class="form-select" name="city" required>
+                                    <option value="">Seçiniz</option>
+                                    <option value="istanbul">İstanbul</option>
+                                    <option value="ankara">Ankara</option>
+                                    <option value="izmir">İzmir</option>
+                                    <option value="bursa">Bursa</option>
+                                    <option value="antalya">Antalya</option>
+                                    <!-- Add more cities -->
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">İlçe</label>
+                                <input type="text" class="form-control" name="district" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Posta Kodu</label>
+                                <input type="text" class="form-control" name="postal_code">
+                            </div>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="saveAddress" name="save_address" checked>
+                            <label class="form-check-label" for="saveAddress">Bu adresi kaydet</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-wallet2 me-2"></i>Ödeme Yöntemi</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="creditCard" value="credit_card" checked>
+                            <label class="form-check-label" for="creditCard">
+                                <i class="bi bi-credit-card me-2"></i>Kredi/Banka Kartı
+                            </label>
+                        </div>
+                        
+                        <div id="creditCardForm" class="ps-4">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Kart Numarası</label>
+                                    <input type="text" class="form-control" name="card_number" 
+                                           placeholder="1234 5678 9012 3456" maxlength="19">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Son Kullanma Tarihi</label>
+                                    <input type="text" class="form-control" name="card_expiry" 
+                                           placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">CVV</label>
+                                    <input type="text" class="form-control" name="card_cvv" 
+                                           placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Kart Üzerindeki İsim</label>
+                                <input type="text" class="form-control" name="card_name" 
+                                       placeholder="AD SOYAD">
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="bankTransfer" value="bank_transfer">
+                            <label class="form-check-label" for="bankTransfer">
+                                <i class="bi bi-bank me-2"></i>Havale/EFT
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="cashOnDelivery" value="cash_on_delivery">
+                            <label class="form-check-label" for="cashOnDelivery">
+                                <i class="bi bi-cash me-2"></i>Kapıda Ödeme (+20₺)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Notes -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Sipariş Notu</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="order_notes" rows="3" 
+                                  placeholder="Sipariş ile ilgili özel notlarınız varsa buraya yazabilirsiniz..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Sipariş Özeti</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Products -->
+                        {% for item in cart.items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center">
+                                {% if item.product.primary_image %}
+                                    <img src="{{ item.product.primary_image.image.url }}" 
+                                         alt="{{ item.product.name }}" class="rounded me-2"
+                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    <small class="d-block">{{ item.product.name|truncatewords:4 }}</small>
+                                    <small class="text-muted">x{{ item.quantity }}</small>
+                                </div>
+                            </div>
+                            <small class="fw-bold">{{ item.total_price|floatformat:2 }} ₺</small>
+                        </div>
+                        {% endfor %}
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Ara Toplam:</span>
+                            <span>{{ cart.total_price|floatformat:2 }} ₺</span>
+                        </div>
+                        
+                        {% if coupon_discount %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>İndirim:</span>
+                            <span>-{{ coupon_discount|floatformat:2 }} ₺</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Kargo:</span>
+                            <span class="text-success">Ücretsiz</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Toplam:</strong>
+                            <strong class="text-primary fs-4">{{ cart.final_total|floatformat:2 }} ₺</strong>
+                        </div>
+                        
+                        <!-- Terms -->
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="acceptTerms" required>
+                            <label class="form-check-label small" for="acceptTerms">
+                                <a href="#" class="text-decoration-none">Mesafeli Satış Sözleşmesi</a>'ni ve 
+                                <a href="#" class="text-decoration-none">Ön Bilgilendirme Formu</a>'nu okudum, kabul ediyorum.
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 btn-lg">
+                            <i class="bi bi-lock me-2"></i>Siparişi Tamamla
+                        </button>
+                        
+                        <div class="text-center mt-3">
+                            <img src="https://cdn-icons-png.flaticon.com/512/349/349221.png" 
+                                 alt="Visa" style="height: 25px;" class="me-2">
+                            <img src="https://cdn-icons-png.flaticon.com/512/349/349228.png" 
+                                 alt="Mastercard" style="height: 25px;" class="me-2">
+                            <img src="https://cdn-icons-png.flaticon.com/512/196/196578.png" 
+                                 alt="Amex" style="height: 25px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Format card number
+document.querySelector('[name="card_number"]')?.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+    let formatted = value.match(/.{1,4}/g)?.join(' ') || '';
+    e.target.value = formatted;
+});
+
+// Format expiry date
+document.querySelector('[name="card_expiry"]')?.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+        value = value.substring(0, 2) + '/' + value.substring(2);
+    }
+    e.target.value = value;
+});
+
+// Payment method toggle
+document.querySelectorAll('[name="payment_method"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const creditCardForm = document.getElementById('creditCardForm');
+        creditCardForm.style.display = this.value === 'credit_card' ? 'block' : 'none';
+    });
+});
+</script>
+{% endblock %}
+
+

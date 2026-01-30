@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-gallery img {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .product-gallery img:hover {
+        transform: scale(1.05);
+    }
+    .thumbnail-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.2s;
+    }
+    .thumbnail-img.active, .thumbnail-img:hover {
+        border-color: var(--bs-primary);
+    }
+    .variant-btn {
+        min-width: 60px;
+    }
+    .variant-btn.active {
+        background-color: var(--bs-primary);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">Ürünler</a></li>
+            {% if product.category %}
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">
+                    {{ product.category.name }}
+                </a>
+            </li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ product.name|truncatewords:5 }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Main Image -->
+                    <div class="product-gallery mb-3 text-center">
+                        {% if product.primary_image %}
+                            <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" 
+                                 class="img-fluid rounded" id="mainImage" style="max-height: 400px;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded" 
+                                 style="height: 400px;">
+                                <i class="bi bi-image text-muted" style="font-size: 6rem;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Thumbnails -->
+                    {% if product.images.count > 1 %}
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        {% for image in product.images.all %}
+                        <img src="{{ image.image.url }}" alt="{{ product.name }}" 
+                             class="thumbnail-img rounded {% if forloop.first %}active{% endif %}"
+                             onclick="changeMainImage('{{ image.image.url }}', this)">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Info -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Store Info -->
+                    <div class="mb-3">
+                        <a href="{% url 'stores:store_detail' product.store.slug %}" 
+                           class="text-decoration-none">
+                            <i class="bi bi-shop me-1"></i>{{ product.store.name }}
+                        </a>
+                        {% if product.store.rating %}
+                        <span class="ms-2">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {{ product.store.rating|floatformat:1 }}
+                        </span>
+                        {% endif %}
+                        {% if product.store.phone %}
+                        <span class="ms-3 text-success">
+                            <i class="bi bi-telephone"></i> {{ product.store.phone }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Product Name -->
+                    <h2 class="mb-3">{{ product.name }}</h2>
+                    
+                    <!-- Rating -->
+                    <div class="mb-3">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= product.rating %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                            {% else %}
+                                <i class="bi bi-star text-muted"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="ms-2">
+                            <a href="#reviews" class="text-decoration-none">
+                                {{ product.review_count }} değerlendirme
+                            </a>
+                        </span>
+                    </div>
+                    
+                    <!-- Price -->
+                    <div class="mb-4">
+                        {% if product.discount_percentage > 0 %}
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="text-decoration-line-through text-muted fs-4">
+                                    {{ product.price|floatformat:2 }} ₺
+                                </span>
+                                <span class="fw-bold text-danger display-6">
+                                    {{ product.discounted_price|floatformat:2 }} ₺
+                                </span>
+                                <span class="badge bg-danger fs-6">%{{ product.discount_percentage }} İndirim</span>
+                            </div>
+                        {% else %}
+                            <span class="fw-bold text-primary display-6">{{ product.price|floatformat:2 }} ₺</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Final Price -->
+                    <div class="mb-3">
+                        <h4 class="text-success">Son Fiyat: {{ product.final_price }} TL</h4>
+                    </div>
+                    
+                    <!-- Stock Status -->
+                    <div class="mb-4">
+                        {% if product.sale_type == 'preorder' %}
+                            <span class="badge bg-info fs-6">
+                                <i class="bi bi-clock me-1"></i>Ön Sipariş - {{ product.preorder_date|date:"d.m.Y" }} tarihinde kargoda
+                            </span>
+                        {% elif product.stock > 0 %}
+                            <span class="badge bg-success fs-6">
+                                <i class="bi bi-check-circle me-1"></i>Stokta ({{ product.stock }} adet)
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary fs-6">
+                                <i class="bi bi-x-circle me-1"></i>Stokta Yok
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Variants -->
+                    {% if product.variants.exists %}
+                    <div class="mb-4">
+                        <h6>Varyant Seçin:</h6>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {% for variant in product.variants.all %}
+                            <button type="button" class="btn btn-outline-primary variant-btn {% if forloop.first %}active{% endif %}"
+                                    data-variant-id="{{ variant.id }}"
+                                    data-price="{{ variant.price }}"
+                                    data-stock="{{ variant.stock }}">
+                                {{ variant.name }}
+                                {% if variant.price != product.price %}
+                                    <small>(+{{ variant.price_difference|floatformat:0 }}₺)</small>
+                                {% endif %}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Quantity & Add to Cart -->
+                    <div class="mb-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-auto">
+                                <label class="form-label mb-0">Adet:</label>
+                            </div>
+                            <div class="col-auto">
+                                <div class="input-group" style="width: 130px;">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="decreaseQty()">-</button>
+                                    <input type="number" class="form-control text-center" id="quantity" 
+                                           value="1" min="1" max="{{ product.stock }}">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="increaseQty()">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="d-flex gap-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" id="cart_quantity" value="1">
+                        {% if product.stock > 0 or product.sale_type == 'preorder' %}
+                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                            <i class="bi bi-cart-plus me-2"></i>Sepete Ekle
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-secondary btn-lg flex-grow-1" disabled>
+                            <i class="bi bi-x-circle me-2"></i>Stokta Yok
+                        </button>
+                        {% endif %}
+                        {% if user.is_authenticated %}
+                        <button type="button" class="btn btn-outline-danger btn-lg favorite-btn" 
+                                data-product-id="{{ product.id }}"
+                                title="{% if is_favorite %}Favorilerden Çıkar{% else %}Favorilere Ekle{% endif %}">
+                            <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-danger btn-lg" title="Favorilere eklemek için giriş yapın">
+                            <i class="bi bi-heart"></i>
+                        </a>
+                        {% endif %}
+                    </form>
+                    
+                    <!-- Report Link -->
+                    {% if user.is_authenticated %}
+                    <div class="mt-3 text-end">
+                        <a href="{% url 'products:product_report' product.slug %}" class="text-muted small">
+                            <i class="bi bi-flag"></i> Bu ürünü şikayet et
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Shipping Info -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <i class="bi bi-truck text-primary me-2"></i>
+                                <small>Ücretsiz Kargo (500₺ üzeri)</small>
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-arrow-return-left text-primary me-2"></i>
+                                <small>14 Gün İade Garantisi</small>
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-shield-check text-primary me-2"></i>
+                                <small>Güvenli Ödeme</small>
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-box-seam text-primary me-2"></i>
+                                <small>Hızlı Teslimat</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Details Tabs -->
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="description-tab" data-bs-toggle="tab" 
+                            data-bs-target="#description" type="button">
+                        <i class="bi bi-file-text me-1"></i>Ürün Açıklaması
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="specs-tab" data-bs-toggle="tab" 
+                            data-bs-target="#specs" type="button">
+                        <i class="bi bi-list-check me-1"></i>Teknik Özellikler
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" 
+                            data-bs-target="#reviews" type="button">
+                        <i class="bi bi-star me-1"></i>Değerlendirmeler ({{ product.review_count }})
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content p-4" id="productTabsContent">
+                <!-- Description -->
+                <div class="tab-pane fade show active" id="description" role="tabpanel">
+                    {{ product.description|linebreaks }}
+                </div>
+                
+                <!-- Specifications -->
+                <div class="tab-pane fade" id="specs" role="tabpanel">
+                    {% if product.specifications %}
+                    <table class="table table-striped">
+                        <tbody>
+                            {% for key, value in product.specifications.items %}
+                            <tr>
+                                <th style="width: 30%;">{{ key }}</th>
+                                <td>{{ value }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted">Teknik özellikler henüz eklenmemiş.</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Reviews -->
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    {% if product.reviews.exists %}
+                        <!-- Rating Summary -->
+                        <div class="row mb-4">
+                            <div class="col-md-4 text-center">
+                                <div class="display-1 fw-bold text-primary">{{ product.rating|floatformat:1 }}</div>
+                                <div class="mb-2">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= product.rating %}
+                                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                                        {% else %}
+                                            <i class="bi bi-star text-muted fs-4"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <p class="text-muted">{{ product.review_count }} değerlendirme</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Review List -->
+                        {% for review in product.reviews.all|slice:":5" %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+                                    <span class="ms-2">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                            {% else %}
+                                                <i class="bi bi-star text-muted"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </div>
+                                <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                            </div>
+                            {% if review.title %}
+                            <h6 class="mt-2">{{ review.title }}</h6>
+                            {% endif %}
+                            <p class="mt-2 mb-0">{{ review.comment }}</p>
+                            
+                            {% if review.reply %}
+                            <div class="bg-light p-3 mt-2 rounded">
+                                <small class="text-muted">Satıcı Yanıtı:</small>
+                                <p class="mb-0 mt-1">{{ review.reply.content }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-chat-square-text display-4 text-muted"></i>
+                            <p class="mt-3 text-muted">Henüz değerlendirme yapılmamış.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h4 class="mb-4"><i class="bi bi-grid me-2"></i>Benzer Ürünler</h4>
+        <div class="row row-cols-2 row-cols-md-4 g-4">
+            {% for related in related_products %}
+            <div class="col">
+                <div class="card product-card h-100 shadow-sm">
+                    <a href="{% url 'products:product_detail' slug=related.slug %}">
+                        {% if related.primary_image %}
+                            <img src="{{ related.primary_image.image.url }}" class="card-img-top" 
+                                 alt="{{ related.name }}" style="height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" 
+                                 style="height: 150px;">
+                                <i class="bi bi-image text-muted" style="font-size: 2rem;"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <a href="{% url 'products:product_detail' slug=related.slug %}" 
+                               class="text-decoration-none text-dark">
+                                {{ related.name|truncatewords:6 }}
+                            </a>
+                        </h6>
+                        <p class="fw-bold text-primary mb-0">{{ related.price|floatformat:2 }} ₺</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function changeMainImage(src, element) {
+    document.getElementById('mainImage').src = src;
+    document.querySelectorAll('.thumbnail-img').forEach(img => img.classList.remove('active'));
+    element.classList.add('active');
+}
+
+function increaseQty() {
+    const input = document.getElementById('quantity');
+    const cartQty = document.getElementById('cart_quantity');
+    const max = parseInt(input.max) || 999;
+    if (parseInt(input.value) < max) {
+        input.value = parseInt(input.value) + 1;
+        cartQty.value = input.value;
+    }
+}
+
+function decreaseQty() {
+    const input = document.getElementById('quantity');
+    const cartQty = document.getElementById('cart_quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+        cartQty.value = input.value;
+    }
+}
+
+// Quantity input change
+document.getElementById('quantity').addEventListener('change', function() {
+    document.getElementById('cart_quantity').value = this.value;
+});
+
+// Variant selection
+document.querySelectorAll('.variant-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        // Update price and stock based on variant
+    });
+});
+
+// Favorite button
+document.querySelectorAll('.favorite-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const productId = this.dataset.productId;
+        const icon = this.querySelector('i');
+        const isFavorite = icon.classList.contains('bi-heart-fill');
+        const url = isFavorite 
+            ? `/urunler/favori/sil/${productId}/` 
+            : `/urunler/favori/ekle/${productId}/`;
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (isFavorite) {
+                    icon.classList.remove('bi-heart-fill');
+                    icon.classList.add('bi-heart');
+                    btn.title = 'Favorilere Ekle';
+                } else {
+                    icon.classList.remove('bi-heart');
+                    icon.classList.add('bi-heart-fill');
+                    btn.title = 'Favorilerden Çıkar';
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+

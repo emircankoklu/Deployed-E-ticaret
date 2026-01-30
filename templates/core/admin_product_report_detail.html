@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Şikayet Detayı #{{ report.id }} - Yönetim{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:admin_dashboard' %}">Yönetim</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'core:admin_product_reports' %}">Şikayetler</a></li>
+            <li class="breadcrumb-item active">Şikayet #{{ report.id }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-4">
+        <!-- Sol: Şikayet Detayı -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="bi bi-flag"></i> Şikayet #{{ report.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Ürün Bilgisi -->
+                    <div class="d-flex align-items-start p-3 bg-light rounded mb-4">
+                        {% if report.product.image %}
+                        <img src="{{ report.product.image.url }}" alt="{{ report.product.name }}" class="rounded me-3" style="width: 100px; height: 100px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <i class="bi bi-image text-white fs-2"></i>
+                        </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">
+                                <a href="{% url 'products:product_detail' report.product.slug %}" target="_blank">
+                                    {{ report.product.name }}
+                                </a>
+                            </h5>
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-shop"></i> 
+                                <a href="{% url 'stores:store_detail' report.product.store.slug %}" target="_blank">
+                                    {{ report.product.store.name }}
+                                </a>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Fiyat:</strong> {{ report.product.price|floatformat:2 }} TL
+                                {% if report.product.discount_percent %}
+                                <span class="badge bg-danger">-%{{ report.product.discount_percent }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{% url 'core:admin_product_edit' report.product.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Ürünü Düzenle
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Şikayet Detayları -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Şikayet Eden:</strong> {{ report.reporter.username }} ({{ report.reporter.email }})</p>
+                            <p><strong>Tarih:</strong> {{ report.created_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Neden:</strong> 
+                                <span class="badge bg-{% if report.reason == 'fake' or report.reason == 'scam' %}danger{% elif report.reason == 'misleading' %}warning{% else %}secondary{% endif %} fs-6">
+                                    {{ report.get_reason_display }}
+                                </span>
+                            </p>
+                            <p>
+                                <strong>Durum:</strong> 
+                                <span class="badge bg-warning fs-6">{{ report.get_status_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6><i class="bi bi-chat-text"></i> Şikayet Açıklaması</h6>
+                        <div class="p-3 bg-light rounded">
+                            {{ report.description|linebreaks }}
+                        </div>
+                    </div>
+                    
+                    <!-- Karar Formu -->
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-gavel"></i> Karar Ver</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Karar <span class="text-danger">*</span></label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="decision" id="user_right" value="user_right" required>
+                                            <label class="form-check-label text-success" for="user_right">
+                                                <i class="bi bi-person-check"></i> Kullanıcı Haklı
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="decision" id="seller_right" value="seller_right" required>
+                                            <label class="form-check-label text-danger" for="seller_right">
+                                                <i class="bi bi-shop"></i> Satıcı Haklı
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="decision" id="closed" value="closed" required>
+                                            <label class="form-check-label text-secondary" for="closed">
+                                                <i class="bi bi-x-circle"></i> İşlem Yok / Kapat
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Admin Notu</label>
+                                    <textarea name="admin_note" class="form-control" rows="4" 
+                                              placeholder="Kararınızla ilgili not ekleyin (kullanıcılara bildirim olarak gönderilecek)..."></textarea>
+                                </div>
+                                
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Bildirim:</strong> Karar verdiğinizde hem şikayet eden kullanıcıya hem de satıcıya bildirim gönderilecektir.
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-lg"></i> Kararı Kaydet
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sağ: Satıcı ve Ürün Bilgileri -->
+        <div class="col-lg-4">
+            <!-- Satıcı Bilgileri -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-shop"></i> Satıcı Bilgileri</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Mağaza:</strong> {{ report.product.store.name }}</p>
+                    <p><strong>Satıcı:</strong> {{ report.product.store.owner.username }}</p>
+                    <p><strong>E-posta:</strong> {{ report.product.store.owner.email }}</p>
+                    {% if report.product.store.phone %}
+                    <p><strong>Telefon:</strong> {{ report.product.store.phone }}</p>
+                    {% endif %}
+                    <p><strong>Toplam Ürün:</strong> {{ report.product.store.products.count }}</p>
+                    
+                    <a href="{% url 'stores:store_detail' report.product.store.slug %}" class="btn btn-outline-primary btn-sm w-100" target="_blank">
+                        <i class="bi bi-eye"></i> Mağazayı Görüntüle
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Şikayet Eden Kullanıcı -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Şikayet Eden</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Kullanıcı:</strong> {{ report.reporter.username }}</p>
+                    <p><strong>E-posta:</strong> {{ report.reporter.email }}</p>
+                    <p><strong>Kayıt Tarihi:</strong> {{ report.reporter.date_joined|date:"d.m.Y" }}</p>
+                </div>
+            </div>
+            
+            <!-- Hızlı İşlemler -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Hızlı İşlemler</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'products:product_detail' report.product.slug %}" class="btn btn-outline-primary" target="_blank">
+                            <i class="bi bi-eye"></i> Ürünü Görüntüle
+                        </a>
+                        <a href="{% url 'core:admin_product_edit' report.product.pk %}" class="btn btn-outline-warning">
+                            <i class="bi bi-pencil"></i> Ürünü Düzenle
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

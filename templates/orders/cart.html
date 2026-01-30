@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Sepetim{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-cart3 me-2"></i>Sepetim</h2>
+    
+    {% if cart.items %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>{{ cart.item_count }} ürün</span>
+                        <a href="{% url 'orders:cart_clear' %}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-1"></i>Sepeti Temizle
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ürün</th>
+                                    <th class="text-center">Fiyat</th>
+                                    <th class="text-center">Adet</th>
+                                    <th class="text-center">Toplam</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart.items %}
+                                <tr data-product-id="{{ item.product.id }}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product.primary_image %}
+                                                <img src="{{ item.product.primary_image.image.url }}" 
+                                                     alt="{{ item.product.name }}"
+                                                     class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center"
+                                                     style="width: 80px; height: 80px;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <a href="{% url 'products:product_detail' slug=item.product.slug %}" 
+                                                       class="text-decoration-none text-dark">
+                                                        {{ item.product.name }}
+                                                    </a>
+                                                </h6>
+                                                <small class="text-muted">
+                                                    <a href="{% url 'stores:store_detail' slug=item.product.store.slug %}"
+                                                       class="text-decoration-none">
+                                                        {{ item.product.store.name }}
+                                                    </a>
+                                                </small>
+                                                {% if item.variant %}
+                                                <br><small class="text-muted">Varyant: {{ item.variant.name }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        {% if item.product.discount_percentage > 0 %}
+                                            <span class="text-decoration-line-through text-muted small d-block">
+                                                {{ item.product.price|floatformat:2 }} ₺
+                                            </span>
+                                            <span class="text-danger fw-bold">
+                                                {{ item.product.discounted_price|floatformat:2 }} ₺
+                                            </span>
+                                        {% else %}
+                                            <span class="fw-bold">{{ item.product.price|floatformat:2 }} ₺</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <div class="input-group input-group-sm justify-content-center" style="width: 120px; margin: 0 auto;">
+                                            <button class="btn btn-outline-secondary update-qty" type="button"
+                                                    data-action="decrease" data-product="{{ item.product.id }}">-</button>
+                                            <input type="number" class="form-control text-center qty-input" 
+                                                   value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}"
+                                                   data-product="{{ item.product.id }}" readonly>
+                                            <button class="btn btn-outline-secondary update-qty" type="button"
+                                                    data-action="increase" data-product="{{ item.product.id }}">+</button>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <strong>{{ item.total_price|floatformat:2 }} ₺</strong>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <button class="btn btn-outline-danger btn-sm remove-item"
+                                                data-product="{{ item.product.id }}" title="Kaldır">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Continue Shopping -->
+            <a href="{% url 'products:product_list' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-2"></i>Alışverişe Devam Et
+            </a>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Sipariş Özeti</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Ara Toplam:</span>
+                        <span>{{ cart.total_price|floatformat:2 }} ₺</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Kargo:</span>
+                        <span class="text-success">Ücretsiz</span>
+                    </div>
+                    
+                    <!-- Coupon -->
+                    <div class="my-3">
+                        <form method="post" action="{% url 'orders:apply_coupon' %}" class="input-group">
+                            {% csrf_token %}
+                            <input type="text" class="form-control" name="coupon_code" 
+                                   placeholder="Kupon Kodu" value="{{ applied_coupon.code }}">
+                            <button class="btn btn-outline-primary" type="submit">Uygula</button>
+                        </form>
+                        {% if applied_coupon %}
+                        <small class="text-success">
+                            <i class="bi bi-check-circle me-1"></i>
+                            {{ applied_coupon.code }} kuponu uygulandı (-{{ coupon_discount|floatformat:2 }} ₺)
+                        </small>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Toplam:</strong>
+                        <strong class="text-primary fs-5">{{ cart.final_total|floatformat:2 }} ₺</strong>
+                    </div>
+                    
+                    <a href="{% url 'orders:checkout' %}" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-credit-card me-2"></i>Ödemeye Geç
+                    </a>
+                    
+                    <!-- Trust Badges -->
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>Güvenli Ödeme
+                            <i class="bi bi-lock ms-3 me-1"></i>256-bit SSL
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Benefits -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-truck text-primary me-2 fs-5"></i>
+                        <small>500₺ üzeri siparişlerde ücretsiz kargo</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-arrow-return-left text-primary me-2 fs-5"></i>
+                        <small>14 gün içinde koşulsuz iade</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-headset text-primary me-2 fs-5"></i>
+                        <small>7/24 müşteri desteği</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+        <i class="bi bi-cart-x display-1 text-muted"></i>
+        <h3 class="mt-4 text-muted">Sepetiniz Boş</h3>
+        <p class="text-muted">Henüz sepetinize ürün eklemediniz.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-shop me-2"></i>Alışverişe Başla
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update quantity
+    document.querySelectorAll('.update-qty').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const productId = this.dataset.product;
+            const action = this.dataset.action;
+            const input = document.querySelector(`.qty-input[data-product="${productId}"]`);
+            let qty = parseInt(input.value);
+            
+            if (action === 'increase') {
+                qty++;
+            } else if (action === 'decrease' && qty > 1) {
+                qty--;
+            }
+            
+            // AJAX call to update cart
+            fetch(`/siparis/sepet/guncelle/${productId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                },
+                body: JSON.stringify({ quantity: qty })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        });
+    });
+    
+    // Remove item
+    document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (confirm('Bu ürünü sepetten kaldırmak istediğinize emin misiniz?')) {
+                const productId = this.dataset.product;
+                window.location.href = `/siparis/sepet/kaldir/${productId}/`;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+

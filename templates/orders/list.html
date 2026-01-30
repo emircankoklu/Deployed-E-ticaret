@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Siparişler</h1>
+<ul>
+    {% for order in orders %}
+    <li>
+        <a href="{% url 'orders:detail' order.order_number %}">
+            {{ order }} - {{ order.status }}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="pagination">
+    {% if orders.has_previous %}
+        <a href="?page={{ orders.previous_page_number }}">Önceki</a>
+    {% endif %}
+
+    <span>Sayfa {{ orders.number }} / {{ orders.paginator.num_pages }}</span>
+
+    {% if orders.has_next %}
+        <a href="?page={{ orders.next_page_number }}">Sonraki</a>
+    {% endif %}
+</div>
+{% endblock %}
